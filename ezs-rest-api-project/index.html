@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>REST API ЕЗС</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:'Inter',sans-serif;
+    background:
+        radial-gradient(circle at top left,#1b2d4d 0%,#0b1220 40%),
+        #0b1220;
+    min-height:100vh;
+    color:white;
+    padding:40px 20px;
+}
+
+.container{
+    max-width:1100px;
+    margin:auto;
+}
+
+.hero{
+    margin-bottom:30px;
+}
+
+.hero h1{
+    font-size:48px;
+    font-weight:700;
+    margin-bottom:12px;
+    letter-spacing:-1px;
+}
+
+.hero p{
+    color:#b6c2d9;
+    font-size:18px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:24px;
+}
+
+.card{
+    background:rgba(255,255,255,0.06);
+    backdrop-filter:blur(12px);
+    border:1px solid rgba(255,255,255,0.08);
+    border-radius:28px;
+    padding:28px;
+    box-shadow:
+        0 10px 30px rgba(0,0,0,0.25);
+}
+
+.card h2{
+    margin-bottom:22px;
+    font-size:22px;
+    font-weight:600;
+}
+
+.endpoint{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+
+    padding:18px 20px;
+    border-radius:18px;
+
+    margin-bottom:16px;
+    cursor:pointer;
+
+    transition:0.25s ease;
+
+    border:1px solid rgba(255,255,255,0.08);
+}
+
+.endpoint:hover{
+    transform:translateY(-3px);
+    box-shadow:0 10px 25px rgba(0,0,0,0.25);
+}
+
+.left{
+    display:flex;
+    align-items:center;
+    gap:14px;
+}
+
+.method{
+    min-width:70px;
+    text-align:center;
+    padding:8px 14px;
+    border-radius:12px;
+    font-size:13px;
+    font-weight:700;
+    letter-spacing:1px;
+}
+
+.get-method{
+    background:#22c55e;
+    color:white;
+}
+
+.post-method{
+    background:#3b82f6;
+    color:white;
+}
+
+.delete-method{
+    background:#ef4444;
+    color:white;
+}
+
+.path{
+    font-size:15px;
+    color:#e5ecff;
+    font-weight:500;
+}
+
+.arrow{
+    color:#9db0d3;
+    font-size:20px;
+}
+
+.response-box{
+    background:#07101f;
+    border-radius:22px;
+    padding:24px;
+    min-height:520px;
+
+    border:1px solid rgba(255,255,255,0.06);
+}
+
+.response-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:20px;
+}
+
+.response-header h2{
+    margin:0;
+}
+
+.status{
+    background:#13233f;
+    color:#7dd3fc;
+    padding:8px 14px;
+    border-radius:12px;
+    font-size:13px;
+}
+
+pre{
+    color:#7CFFB2;
+    font-size:14px;
+    line-height:1.6;
+    white-space:pre-wrap;
+    word-wrap:break-word;
+}
+
+.footer{
+    margin-top:30px;
+    text-align:center;
+    color:#7f8ca6;
+    font-size:14px;
+}
+
+@media(max-width:900px){
+
+    .grid{
+        grid-template-columns:1fr;
+    }
+
+    .hero h1{
+        font-size:34px;
+    }
+
+}
+
+.description{
+    margin-top:6px;
+    font-size:12px;
+    color:#94a3b8;
+    font-weight:400;
+    line-height:1.4;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="hero">
+        <h1>Charging REST API</h1>
+        <p>
+            Система управління електрозарядними станціями електромобілів з моніторингом сесій зарядки та керуванням станціями через REST API.
+        </p>
+    </div>
+
+    <div class="grid">
+
+        <div class="card">
+
+            <h2>API Endpoints</h2>
+
+    <div class="endpoint" onclick="getStations()">
+
+    <div class="left">
+
+        <div class="method get-method">GET</div>
+
+        <div>
+
+            <div class="path">
+                /api/charging-stations
+            </div>
+
+            <div class="description">
+                Отримати список усіх електрозарядних станцій
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="arrow">→</div>
+
+</div>
+
+
+<div class="endpoint" onclick="getStation()">
+
+    <div class="left">
+
+        <div class="method get-method">GET</div>
+
+        <div>
+
+            <div class="path">
+                /api/charging-stations/1
+            </div>
+
+            <div class="description">
+                Отримати інформацію про конкретну станцію
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="arrow">→</div>
+
+</div>
+
+
+<div class="endpoint" onclick="startSession()">
+
+    <div class="left">
+
+        <div class="method post-method">POST</div>
+
+        <div>
+
+            <div class="path">
+                /api/charging-stations/1/start-session
+            </div>
+
+            <div class="description">
+                Розпочати нову зарядну сесію електромобіля
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="arrow">→</div>
+
+</div>
+
+
+<div class="endpoint" onclick="stopSession()">
+
+    <div class="left">
+
+        <div class="method post-method">POST</div>
+
+        <div>
+
+            <div class="path">
+                /api/charging-stations/1/stop-session
+            </div>
+
+            <div class="description">
+                Завершити активну зарядну сесію
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="arrow">→</div>
+
+</div>
+
+
+<div class="endpoint">
+
+    <div class="left">
+
+        <div class="method delete-method">DELETE</div>
+
+        <div>
+
+            <div class="path">
+                /api/charging-stations/1
+            </div>
+
+            <div class="description">
+                Видалити зарядну станцію із системи
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="arrow">→</div>
+
+</div>
+
+
+
+        </div>
+
+        <div class="response-box">
+
+            <div class="response-header">
+                <h2>Server Response</h2>
+                <div class="status">JSON</div>
+            </div>
+
+            <pre id="output">
+Натисни на endpoint для тестування API...
+            </pre>
+
+        </div>
+
+    </div>
+
+    <div class="footer">
+        Практична робота №4 • REST API 
+    </div>
+
+</div>
+
+<script>
+
+const BASE_URL = 'http://localhost:3000/api';
+
+async function getStations(){
+
+    const res = await fetch(`${BASE_URL}/charging-stations`);
+    const data = await res.json();
+
+    document.getElementById('output').textContent =
+        JSON.stringify(data,null,2);
+}
+
+async function getStation(){
+
+    const res = await fetch(`${BASE_URL}/charging-stations/1`);
+    const data = await res.json();
+
+    document.getElementById('output').textContent =
+        JSON.stringify(data,null,2);
+}
+
+async function startSession(){
+
+    const res = await fetch(
+        `${BASE_URL}/charging-stations/1/start-session`,
+        {
+            method:'POST'
+        }
+    );
+
+    const data = await res.json();
+
+    document.getElementById('output').textContent =
+        JSON.stringify(data,null,2);
+}
+
+async function stopSession(){
+
+    const res = await fetch(
+        `${BASE_URL}/charging-stations/1/stop-session`,
+        {
+            method:'POST'
+        }
+    );
+
+    const data = await res.json();
+
+    document.getElementById('output').textContent =
+        JSON.stringify(data,null,2);
+}
+
+</script>
+
+</body>
+</html>
